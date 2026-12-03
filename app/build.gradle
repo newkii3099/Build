@@ -23,8 +23,9 @@ android {
         applicationId "com.newlab.cryzen"
         minSdk 28
         targetSdk 36
-        versionCode 4234804
-        versionName "2.0.4-cryzen"
+        versionCode 4234805
+        versionName "2.0.5-cryzen"
+        resValue 'string', 'launcher_version', versionName
 
         multiDexEnabled true
 

@@ -44,4 +44,7 @@
     <string name="asset_pack_sfx2">ไฟล์เสียง (ชุดที่ 2)</string>
     <string name="asset_pack_streams">ไฟล์เสียง (ชุดที่ 3)</string>
     <string name="inventory_ui_version">กระเป๋า UI 2.0 (ปิดเพื่อใช้ UI 1.0 คลาสสิก)</string>
+    <string name="ui_mode_10">UI 1.0</string>
+    <string name="ui_mode_20">UI 2.0</string>
+    <string name="ui_mode_toggle_description">โหมดปัจจุบัน %1$s กดเพื่อสลับเป็น %2$s</string>
 </resources>

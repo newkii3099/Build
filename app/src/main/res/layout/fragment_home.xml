@@ -29,7 +29,7 @@
         android:paddingBottom="10dp">
 
         <!-- ============================================================== -->
-        <!-- 🏷️ TOP HEADER BAR (No Mocked Players / No 1.0-2.0 Toggle)     -->
+        <!-- Header -->
         <!-- ============================================================== -->
         <LinearLayout
             android:id="@+id/headerLogoContainer"
@@ -55,13 +55,13 @@
                 android:fontFamily="sans-serif-bold"
                 android:paddingHorizontal="10dp"
                 android:paddingVertical="4dp"
-                android:text="v2.0.3-cryzen"
+                android:text="@string/launcher_version"
                 android:textColor="#00D4FF"
                 android:textSize="10sp"
                 android:textStyle="bold" />
         </LinearLayout>
 
-        <!-- Right: Quick Nickname & Settings -->
+        <!-- Nickname, UI mode and settings -->
         <LinearLayout
             android:id="@+id/headerActionsContainer"
             android:layout_width="wrap_content"
@@ -96,11 +96,28 @@
                     android:id="@+id/tvHeaderPlayerNick"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:maxWidth="120dp"
                     android:fontFamily="sans-serif-bold"
                     android:text="CRYZEN_Player"
                     android:textColor="#F8FAFC"
                     android:textSize="11sp" />
             </LinearLayout>
+
+            <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/btnQuickUiVersion"
+                android:layout_width="wrap_content"
+                android:layout_height="48dp"
+                android:layout_marginStart="8dp"
+                android:minWidth="72dp"
+                android:background="@drawable/bg_pill_status"
+                android:foreground="?attr/selectableItemBackground"
+                android:paddingHorizontal="10dp"
+                android:text="@string/ui_mode_20"
+                android:textAllCaps="false"
+                android:textColor="#00D4FF"
+                android:textSize="12sp" />
 
             <!-- ⚙️ Settings Top Button -->
             <FrameLayout
