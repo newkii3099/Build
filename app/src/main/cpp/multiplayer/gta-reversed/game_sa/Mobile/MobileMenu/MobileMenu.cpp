@@ -51,7 +51,7 @@ bool HasVolumeRange(const MobileSettings& setting)
 void SaveVolume(int effectsPercent, int musicPercent)
 {
     const auto apply = [](eMobileSettings id, int percent) {
-        const auto& setting = CMobileSettings::ms_MobileSettings[id];
+        const auto& setting = CMobileSettings::Get(id);
         if (HasVolumeRange(setting)) {
             const int volume = setting.min + ((setting.max - setting.min) * percent + 50) / 100;
             CHook::CallFunction<void>("_ZN14MobileSettings3SetE13MobileSettingi", id, volume);
@@ -117,7 +117,7 @@ void InitForPause_hook(uintptr* thiz)
         nextSession = nextSession == std::numeric_limits<int32_t>::max() ? 1 : nextSession + 1;
         activeSession.store(nextSession);
         const auto percent = [](eMobileSettings id) {
-            const auto& setting = CMobileSettings::ms_MobileSettings[id];
+            const auto& setting = CMobileSettings::Get(id);
             if (!HasVolumeRange(setting)) return -1;
             const int range = setting.max - setting.min;
             return ((std::clamp(setting.value, setting.min, setting.max) - setting.min) * 100 + range / 2) / range;

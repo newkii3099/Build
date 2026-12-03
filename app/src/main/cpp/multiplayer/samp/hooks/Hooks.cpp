@@ -36,7 +36,6 @@
 #include "samp/Graphics/RQ_Commands.h"
 #include "samp/Graphics/RQShader.h"
 #include "gta-reversed/game_sa/Mobile/MobileMenu/MobileMenu.h"
-#include "gta-reversed/game_sa/Mobile/MobileSettings/MobileSettings.h"
 ///skip for now later if above is already converted
 extern UI* pUI;
 extern CGame* pGame;
@@ -2040,7 +2039,6 @@ void InjectHooks()
     CCustomCarEnvMapPipeline::InjectHooks();
     CCustomBuildingDNPipeline::InjectHooks();
     CMobileMenu::InjectHooks();
-    CMobileSettings::InjectHooks();
     CGame::InjectHooks();
     CSprite2d::InjectHooks();
     CStreamingInfo::InjectHooks();

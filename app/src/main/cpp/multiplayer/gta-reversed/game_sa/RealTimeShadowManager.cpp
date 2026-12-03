@@ -69,7 +69,7 @@ void CRealTimeShadowManager::DoShadowThisFrame(CPhysical* physical) {
     if (!m_bInitialised)
         return;
 
-    const auto shdwsQuality = CMobileSettings::ms_MobileSettings[MS_Shadows].value;
+    const auto shdwsQuality = CMobileSettings::Get(MS_Shadows).value;
     switch (shdwsQuality) {
         case 2: // Always render
             break;
