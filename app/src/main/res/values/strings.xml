@@ -43,26 +43,4 @@
     <string name="asset_pack_sfx1">ไฟล์เสียง (ชุดที่ 1)</string>
     <string name="asset_pack_sfx2">ไฟล์เสียง (ชุดที่ 2)</string>
     <string name="asset_pack_streams">ไฟล์เสียง (ชุดที่ 3)</string>
-    <string name="inventory_ui_version">กระเป๋า UI 2.0 (ปิดเพื่อใช้ UI 1.0 คลาสสิก)</string>
-    <string name="ui_mode_10">UI 1.0</string>
-    <string name="ui_mode_20">UI 2.0</string>
-    <string name="ui_mode_toggle_description">โหมดปัจจุบัน %1$s กดเพื่อสลับเป็น %2$s</string>
-    <string name="pause_title">เมนูพักเกม</string>
-    <string name="pause_resume">กลับเข้าเกม</string>
-    <string name="pause_map">แผนที่</string>
-    <string name="pause_settings">ตั้งค่าเกม</string>
-    <string name="pause_touch_layout">จัดตำแหน่งปุ่มสัมผัส</string>
-    <string name="pause_original_menu">เมนู GTA เดิม</string>
-    <string name="pause_controls">การควบคุม</string>
-    <string name="pause_audio">เสียง</string>
-    <string name="pause_display">ภาพและการแสดงผล</string>
-    <string name="pause_gameplay">การเล่น</string>
-    <string name="pause_back">กลับไปเมนูพักเกม</string>
-    <string name="pause_back_to_settings">กลับไปตั้งค่าเกม</string>
-    <string name="pause_interface">หน้าจอและกระเป๋า</string>
-    <string name="pause_ui_mode_reconnect">โหมดกระเป๋าที่เลือกจะใช้เมื่อเปิดเกมครั้งถัดไป</string>
-    <string name="pause_effects_volume">ระดับเสียงเอฟเฟกต์</string>
-    <string name="pause_music_volume">ระดับเสียงเพลงและวิทยุ</string>
-    <string name="pause_save_audio">บันทึกระดับเสียง</string>
-    <string name="pause_original_audio">ตั้งค่าเสียงเพิ่มเติมของ GTA</string>
 </resources>

@@ -43,7 +43,8 @@ enum eMobileSettings : int32 {
     MS_HRTF = 0x21,
     MS_XBOXControlScheme = 0x22,
     MS_AutoClimb = 0x23,
-    MS_ReplayKit = 0x24
+    MS_ReplayKit = 0x24,
+    MS_MAX = 0x25
 };
 
 struct MobileSettings
@@ -58,9 +59,8 @@ struct MobileSettings
     eMobileSettings type;
 };
 
-VALIDATE_SIZE(MobileSettings, 0x28);
-
 class CMobileSettings {
 public:
-    static const MobileSettings& Get(eMobileSettings id);
+    static void InjectHooks();
+    static inline MobileSettings ms_MobileSettings[eMobileSettings::MS_MAX];
 };

@@ -5,10 +5,10 @@ import android.util.Log;
 import java.io.UnsupportedEncodingException;
 import java.net.DatagramPacket;
 import java.net.DatagramSocket;
-import java.net.Inet4Address;
 import java.net.InetAddress;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
+import java.util.StringTokenizer;
 
 public final class SampQueryAPI {
 
@@ -28,17 +28,7 @@ public final class SampQueryAPI {
         ServerInfo info = new ServerInfo();
         DatagramSocket socket = null;
         try {
-            InetAddress address = null;
-            for (InetAddress candidate : InetAddress.getAllByName(host)) {
-                if (candidate instanceof Inet4Address) {
-                    address = candidate;
-                    break;
-                }
-            }
-            if (address == null) {
-                Log.w(TAG, "SA-MP queries require an IPv4 address for " + host);
-                return info;
-            }
+            InetAddress address = InetAddress.getByName(host);
             socket = new DatagramSocket();
             socket.setSoTimeout(timeoutMs > 0 ? timeoutMs : 2500);
 
@@ -49,7 +39,12 @@ public final class SampQueryAPI {
             sendBuffer[2] = 'M';
             sendBuffer[3] = 'P';
 
-            System.arraycopy(address.getAddress(), 0, sendBuffer, 4, 4);
+            String ipStr = address.getHostAddress();
+            StringTokenizer tokenizer = new StringTokenizer(ipStr, ".");
+            sendBuffer[4] = (byte) Integer.parseInt(tokenizer.nextToken());
+            sendBuffer[5] = (byte) Integer.parseInt(tokenizer.nextToken());
+            sendBuffer[6] = (byte) Integer.parseInt(tokenizer.nextToken());
+            sendBuffer[7] = (byte) Integer.parseInt(tokenizer.nextToken());
             sendBuffer[8] = (byte) (port & 0xFF);
             sendBuffer[9] = (byte) ((port >> 8) & 0xFF);
             sendBuffer[10] = 'i'; // Info query

@@ -5,9 +5,7 @@
 #include "gta-reversed/game_sa/Mobile/MobileSettings/MobileSettings.h"
 #include "vendor/patch/patch.h"
 
-const MobileSettings& CMobileSettings::Get(eMobileSettings id) {
-    // GTA 2.11 initializes 38 entries, including one after MS_ReplayKit.
-    static const auto* const settings = reinterpret_cast<const MobileSettings*>(
-        CHook::getSym("_ZN14MobileSettings8settingsE"));
-    return settings[id];
+void CMobileSettings::InjectHooks() {
+    /* เพิ่มจาก sasamp-main: CMobileSettings::InjectHooks */
+    CHook::Write(g_libGTASA + 0x8373D0, &ms_MobileSettings);
 }

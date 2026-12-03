@@ -36,6 +36,7 @@
 #include "samp/Graphics/RQ_Commands.h"
 #include "samp/Graphics/RQShader.h"
 #include "gta-reversed/game_sa/Mobile/MobileMenu/MobileMenu.h"
+#include "gta-reversed/game_sa/Mobile/MobileSettings/MobileSettings.h"
 ///skip for now later if above is already converted
 extern UI* pUI;
 extern CGame* pGame;
@@ -165,8 +166,6 @@ void Render2dStuff_hook()
             RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
             RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void*)rwRENDERSTATENARENDERSTATE);
             RwRenderStateSet(rwRENDERSTATECULLMODE, (void*)rwCULLMODECULLNONE);
-            RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTION, (void*)rwALPHATESTFUNCTIONGREATER);
-            RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTIONREF, (void*)2);
 
             pTextDrawPool->Draw();
 
@@ -2039,6 +2038,7 @@ void InjectHooks()
     CCustomCarEnvMapPipeline::InjectHooks();
     CCustomBuildingDNPipeline::InjectHooks();
     CMobileMenu::InjectHooks();
+    CMobileSettings::InjectHooks();
     CGame::InjectHooks();
     CSprite2d::InjectHooks();
     CStreamingInfo::InjectHooks();
@@ -2064,13 +2064,16 @@ void CPlaceable_InitMatrixArray_hook(void)
     // CMatrixLinkList::Init
     ((void (*)(uintptr_t, size_t))(g_libGTASA + 0x4AC048))(g_libGTASA + 0xA01668, 10000);
 }
-int (*_RwTextureDestroy)(RwTexture* texture);
-int _RwTextureDestroy_hook(RwTexture* texture)
+int (*_RwTextureDestroy)(int a1);
+int _RwTextureDestroy_hook(int a1)
 {
-    uintptr_t ptr = reinterpret_cast<uintptr_t>(texture);
-    if (ptr + 1 >= 2)
-        return _RwTextureDestroy(texture);
-    return 0;
+    int result; // r0
+
+    if ( (unsigned int)(a1 + 1) >= 2 )
+        result = _RwTextureDestroy(a1);
+    else
+        result = 0;
+    return result;
 }
 
 

@@ -7,8 +7,6 @@ import android.content.SharedPreferences;
 public class Config {
 
     public static Activity currentContext;
-    public static final String SERVER_HOST = "gta-irz.com";
-    public static final int SERVER_PORT = 7777;
 
     public static final String PREF_NAME = "game_update_config";
     public static final String KEY_DATA_URL = "custom_data_url";

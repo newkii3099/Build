@@ -34,11 +34,13 @@ import java.util.List;
 
 public class HomeFragment extends Fragment {
 
+    public static final String LOCKED_SERVER_HOST = "157.254.192.108";
+    public static final int LOCKED_SERVER_PORT = 7777;
+
     private Animation scaleDown;
     private Animation scaleUp;
     private TextView tvHeaderPlayerNick;
     private TextView tvPlayerNickSubtitle;
-    private TextView btnQuickUiVersion;
 
     private TextView tvServerLiveStatus;
     private TextView tvBottomServerStatus;
@@ -61,7 +63,6 @@ public class HomeFragment extends Fragment {
         // 🎯 Header Actions
         View btnSettingsTop = view.findViewById(R.id.btnSettingsTop);
         View btnQuickNickname = view.findViewById(R.id.btnQuickNickname);
-        btnQuickUiVersion = view.findViewById(R.id.btnQuickUiVersion);
         tvHeaderPlayerNick = view.findViewById(R.id.tvHeaderPlayerNick);
 
         // ◀️ Server Showcase & Live Stats
@@ -75,7 +76,7 @@ public class HomeFragment extends Fragment {
         View serverItemCryzen = view.findViewById(R.id.serverItemCryzen);
 
         if (tvServerIp != null) {
-            tvServerIp.setText("IP: " + Config.SERVER_HOST + ":" + Config.SERVER_PORT);
+            tvServerIp.setText("IP: " + LOCKED_SERVER_HOST + ":" + LOCKED_SERVER_PORT);
         }
 
         // ▶️ Right Column Actions & Play CTA
@@ -99,13 +100,6 @@ public class HomeFragment extends Fragment {
         attachTouchAnimation(btnActionFacebook);
         attachTouchAnimation(btnSettingsTop);
         attachTouchAnimation(btnQuickNickname);
-        attachTouchAnimation(btnQuickUiVersion);
-        btnQuickUiVersion.setOnClickListener(v -> {
-            int currentMode = ConfigValidator.getUiVersion(requireContext());
-            ConfigValidator.setUiVersion(requireContext(), currentMode == 2 ? 1 : 2);
-            refreshUiVersionButton();
-        });
-        refreshUiVersionButton();
 
         // 0. Quick Nickname Edit
         View.OnClickListener nickClickListener = v -> showChangeNicknameDialog();
@@ -164,7 +158,7 @@ public class HomeFragment extends Fragment {
                     R.drawable.ic_headset_shortcut,
                     "หากพบปัญหาในการเข้าเล่น การติดตั้ง หรือต้องการแจ้งบั๊ก:\n\n" +
                             "• สามารถเปิด Ticket สอบถามทีมงานได้ทาง Discord ทางการ\n" +
-                            "• เวอร์ชันตัวเกม: " + getString(R.string.launcher_version) + " (64-bit)\n" +
+                            "• เวอร์ชันตัวเกม: 2.0.2-cryzen (64-bit)\n" +
                             "• แพ็กเกจระบบ: com.newlab.cryzen",
                     "เปิด Discord",
                     this::openDiscordLink
@@ -186,6 +180,12 @@ public class HomeFragment extends Fragment {
     private void launchGame() {
         if (getActivity() == null) return;
         android.util.Log.d("HomeFragment", "Checking game files before launch...");
+
+        try {
+            ConfigValidator.setServerConfig(requireContext(), LOCKED_SERVER_HOST, LOCKED_SERVER_PORT);
+        } catch (Exception e) {
+            android.util.Log.e("HomeFragment", "Failed to update server config", e);
+        }
 
         // Fast-path: if critical game files are already present, launch SAMP directly!
         if (FastGameDownloader.areCriticalFilesPresent(requireContext())) {
@@ -286,7 +286,7 @@ public class HomeFragment extends Fragment {
         }
 
         new Thread(() -> {
-            SampQueryAPI.ServerInfo info = SampQueryAPI.queryServer(Config.SERVER_HOST, Config.SERVER_PORT, 3000);
+            SampQueryAPI.ServerInfo info = SampQueryAPI.queryServer(LOCKED_SERVER_HOST, LOCKED_SERVER_PORT, 3000);
             lastServerInfo = info;
             if (getActivity() != null) {
                 getActivity().runOnUiThread(() -> {
@@ -348,10 +348,10 @@ public class HomeFragment extends Fragment {
                 R.drawable.ic_server_database,
                 "ข้อมูลเซิร์ฟเวอร์ CRYZEN CITY 2.0:\n\n" +
                         "• สถานะ: " + statusText + "\n" +
-                        "• ที่อยู่ IP: " + Config.SERVER_HOST + ":" + Config.SERVER_PORT + "\n" +
+                        "• ที่อยู่ IP: " + LOCKED_SERVER_HOST + ":" + LOCKED_SERVER_PORT + "\n" +
                         "• ผู้เล่นออนไลน์จริง: " + playersText + "\n" +
                         "• ค่าความหน่วง (Ping): " + pingText + "\n" +
-                        "• เวอร์ชัน Launcher: " + getString(R.string.launcher_version) + "\n\n" +
+                        "• เวอร์ชัน Launcher: 2.0.2-cryzen (UI 2.0)\n\n" +
                         "กดปุ่มด้านล่างเพื่อเข้าเล่นเกม!",
                 "กดเข้าเล่นเกม",
                 this::launchGame
@@ -397,16 +397,7 @@ public class HomeFragment extends Fragment {
     public void onResume() {
         super.onResume();
         refreshPlayerNickname();
-        refreshUiVersionButton();
         fetchRealServerStats();
-    }
-
-    private void refreshUiVersionButton() {
-        boolean isModded = ConfigValidator.getUiVersion(requireContext()) == 2;
-        String currentMode = getString(isModded ? R.string.ui_mode_20 : R.string.ui_mode_10);
-        String nextMode = getString(isModded ? R.string.ui_mode_10 : R.string.ui_mode_20);
-        btnQuickUiVersion.setText(currentMode);
-        btnQuickUiVersion.setContentDescription(getString(R.string.ui_mode_toggle_description, currentMode, nextMode));
     }
 
     private void refreshPlayerNickname() {
