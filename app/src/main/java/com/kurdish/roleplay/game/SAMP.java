@@ -21,6 +21,8 @@ import com.kurdish.roleplay.game.ui.Speedometer;
 import com.kurdish.roleplay.game.ui.dialog.DialogManager;
 import com.kurdish.roleplay.game.ui.tab.Tab;
 import com.kurdish.roleplay.launcher.util.GameStorage;
+import com.kurdish.roleplay.launcher.util.Config;
+import com.kurdish.roleplay.launcher.util.ConfigValidator;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -411,6 +413,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         }
 
         try {
+            ConfigValidator.setServerConfig(this, Config.SERVER_HOST, Config.SERVER_PORT);
             initializeSAMP(GameStorage.getGameBasePath(this));
             syncDisplayRefreshRateLimit(true);
         } catch (Throwable e5) {

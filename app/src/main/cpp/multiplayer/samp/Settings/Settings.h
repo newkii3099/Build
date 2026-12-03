@@ -1,6 +1,7 @@
 #pragma once
 
 #define MAX_SETTINGS_STRING	0x7F
+inline constexpr char DEFAULT_SERVER_HOST[] = "gta-irz.com";
 
 struct stSettings
 {
