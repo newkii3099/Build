@@ -23,8 +23,8 @@ android {
         applicationId "com.newlab.cryzen"
         minSdk 28
         targetSdk 36
-        versionCode 4234805
-        versionName "2.0.5-cryzen"
+        versionCode 4234806
+        versionName "2.0.6-cryzen-pause-preview"
         resValue 'string', 'launcher_version', versionName
 
         multiDexEnabled true

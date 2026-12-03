@@ -46,6 +46,8 @@ CJavaWrapper::CJavaWrapper(JNIEnv *env, jobject activity)
     s_hideLoadingScreen = env->GetMethodID(clas, "hideLoadingScreen", "()V");
 
     s_setPauseState = env->GetMethodID(clas, "setPauseState", "(Z)V");
+    s_setCryzenPauseMenu = env->GetMethodID(clas, "setCryzenPauseMenu", "(III)V");
+    if (env->ExceptionCheck()) env->ExceptionClear();
     
     s_ShowDialog = env->GetMethodID(clas, "showDialog", "(II[B[B[B[B)V");
 
@@ -120,6 +122,14 @@ void CJavaWrapper::SetPauseState(bool pause)
     if (!p || !activity || !s_setPauseState) return;
     p->CallVoidMethod(activity, s_setPauseState, pause);
     EXCEPTION_CHECK(p);
+}
+
+void CJavaWrapper::SetCryzenPauseMenu(int session, int effectsPercent, int musicPercent)
+{
+    JNIEnv* env = GetEnv();
+    if (!env || !activity || !s_setCryzenPauseMenu) return;
+    env->CallVoidMethod(activity, s_setCryzenPauseMenu, session, effectsPercent, musicPercent);
+    EXCEPTION_CHECK(env);
 }
 
 void CJavaWrapper::ShowDialog(int dialogStyle, int dialogID, char* title, char* text, char* button1, char* button2)

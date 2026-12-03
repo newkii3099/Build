@@ -14,6 +14,7 @@ import com.google.firebase.crashlytics.FirebaseCrashlytics;
 import com.joom.paranoid.Obfuscate;
 import com.kurdish.roleplay.game.ui.AttachEdit;
 import com.kurdish.roleplay.game.ui.CustomKeyboard;
+import com.kurdish.roleplay.game.ui.CryzenPauseMenu;
 import com.kurdish.roleplay.game.ui.Hud;
 import com.kurdish.roleplay.game.ui.LoadingScreen;
 import com.kurdish.roleplay.game.ui.Speedometer;
@@ -46,6 +47,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
     Hud mHud = null;
     Speedometer mSpeedometer = null;
     private InventoryManager mInventory = null;
+    private CryzenPauseMenu mCryzenPauseMenu;
 
     private float mLastDisplayRefreshRate = -1.0f;
     private int mLastEffectiveFPSLimit = -1;
@@ -72,6 +74,19 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
 
     public native void sendDialogResponse(int i, int i2, int i3, byte[] str);
     public native void sendCommand(String command);
+    public native boolean selectCryzenPauseAction(int session, int action, int effectsPercent, int musicPercent);
+
+    public void setCryzenPauseMenu(int session, int effectsPercent, int musicPercent) {
+        runOnUiThread(() -> {
+            if (isFinishing() || isDestroyed()) return;
+            if (session == 0) {
+                if (mCryzenPauseMenu != null) mCryzenPauseMenu.dismiss();
+                return;
+            }
+            if (mCryzenPauseMenu == null) mCryzenPauseMenu = new CryzenPauseMenu(this);
+            mCryzenPauseMenu.show(session, effectsPercent, musicPercent);
+        });
+    }
 
     public InventoryManager getInventory() {
         return mInventory;
@@ -472,6 +487,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
     @Override
     public void onDestroy() {
         Log.i(TAG, "**** onDestroy");
+        if (mCryzenPauseMenu != null) mCryzenPauseMenu.dismiss();
         if (mHeightProvider != null) {
             try {
                 mHeightProvider.dismiss();

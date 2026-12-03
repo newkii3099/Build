@@ -21,6 +21,7 @@ public:
     
     const char* GetClipboardString();
     void SetPauseState(bool pause);
+    void SetCryzenPauseMenu(int session, int effectsPercent, int musicPercent);
     void ShowLoadingScreen();
     void HideLoadingScreen();
 
@@ -64,6 +65,7 @@ public:
 
     jobject activity;
     jmethodID s_setPauseState;
+    jmethodID s_setCryzenPauseMenu = nullptr;
     jmethodID s_showLoadingScreen;
     jmethodID s_hideLoadingScreen;
     jmethodID s_ShowDialog;
