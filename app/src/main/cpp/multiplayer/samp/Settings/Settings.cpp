@@ -87,6 +87,12 @@ CSettings::CSettings()
 	m_Settings.iCutout = reader.GetBoolean("gui", "cutout", false);
 	m_Settings.iFPSCounter = reader.GetBoolean("gui", "fps", false);
 	m_Settings.iFPSCount = reader.GetInteger("gui", "FPSLimit", 60);
+	m_Settings.fDrawDistance = static_cast<float>(reader.GetReal("gui", "DrawDistance", 1250.0));
+	m_Settings.fCustomFOV = static_cast<float>(reader.GetReal("gui", "CustomFOV", 70.0));
+	m_Settings.iSFXVolume = reader.GetInteger("gui", "SFXVolume", 64);
+	m_Settings.iMusicVolume = reader.GetInteger("gui", "MusicVolume", 64);
+	m_Settings.bEnableParticles = reader.GetBoolean("gui", "EnableParticles", true);
+	m_Settings.bShowMemDebug = reader.GetBoolean("gui", "ShowMemDebug", false);
 	m_Settings.iHPArmourText = reader.GetBoolean("gui", "hparmourtext", false);
 	m_Settings.iOutfitGuns = reader.GetBoolean("gui", "outfitguns", false);
 	m_Settings.iPCMoney = reader.GetBoolean("gui", "pcmoney", false);
@@ -104,4 +110,71 @@ const stSettings& CSettings::GetReadOnly()
 stSettings& CSettings::GetWrite()
 {
     return m_Settings;
+}
+
+void CSettings::ResetVisualGameplayDefaults()
+{
+	m_Settings.iFPSCount = 60;
+	m_Settings.iFPSCounter = false;
+	m_Settings.fDrawDistance = 1250.0f;
+	m_Settings.fCustomFOV = 70.0f;
+	m_Settings.iSFXVolume = 64;
+	m_Settings.iMusicVolume = 64;
+	m_Settings.bEnableParticles = true;
+	m_Settings.bShowMemDebug = false;
+	m_Settings.iFirstPerson = true;
+	m_Settings.iHPArmourText = false;
+	m_Settings.iOutfitGuns = false;
+	m_Settings.iPCMoney = false;
+	m_Settings.iRadarRect = false;
+	m_Settings.iSkyBox = false;
+	m_Settings.iSnow = false;
+	m_Settings.iAndroidKeyboard = false;
+	m_Settings.bAutoAim = false;
+	m_Settings.bVoiceChatEnable = true;
+	m_Settings.fFontSize = 30.0f;
+	m_Settings.iChatMaxMessages = 6;
+}
+
+bool CSettings::Save()
+{
+	std::string settingsPath = BuildStoragePath("SAMP/settings.ini");
+	CSimpleIniA ini;
+	ini.SetUnicode();
+	ini.LoadFile(settingsPath.c_str());
+
+	auto setBool = [&](const char* sec, const char* key, bool val) {
+		ini.SetValue(sec, key, val ? "true" : "false");
+	};
+
+	setBool("client", "autoaim", m_Settings.bAutoAim);
+
+	ini.SetDoubleValue("gui", "FontSize", m_Settings.fFontSize);
+	ini.SetLongValue("gui", "ChatMaxMessages", m_Settings.iChatMaxMessages);
+	ini.SetLongValue("gui", "fps", m_Settings.iFPSCounter ? 1 : 0);
+	ini.SetLongValue("gui", "FPSLimit", m_Settings.iFPSCount);
+	ini.SetDoubleValue("gui", "DrawDistance", m_Settings.fDrawDistance);
+	ini.SetDoubleValue("gui", "CustomFOV", m_Settings.fCustomFOV);
+	ini.SetLongValue("gui", "SFXVolume", m_Settings.iSFXVolume);
+	ini.SetLongValue("gui", "MusicVolume", m_Settings.iMusicVolume);
+
+	setBool("gui", "EnableParticles", m_Settings.bEnableParticles);
+	setBool("gui", "ShowMemDebug", m_Settings.bShowMemDebug);
+	setBool("gui", "VoiceChatEnable", m_Settings.bVoiceChatEnable);
+	setBool("gui", "androidkeyboard", m_Settings.iAndroidKeyboard);
+	setBool("gui", "firstperson", m_Settings.iFirstPerson);
+	setBool("gui", "hparmourtext", m_Settings.iHPArmourText);
+	setBool("gui", "outfitguns", m_Settings.iOutfitGuns);
+	setBool("gui", "pcmoney", m_Settings.iPCMoney);
+	setBool("gui", "radarrect", m_Settings.iRadarRect);
+	setBool("gui", "skybox", m_Settings.iSkyBox);
+	setBool("gui", "snow", m_Settings.iSnow);
+
+	SI_Error rc = ini.SaveFile(settingsPath.c_str());
+	if (rc < 0) {
+		FLog("Settings: failed to save %s (err=%d)", settingsPath.c_str(), (int)rc);
+		return false;
+	}
+	FLog("Settings saved to %s", settingsPath.c_str());
+	return true;
 }

@@ -27,11 +27,10 @@ namespace
 
     uint8_t DisplayCapFor(float refreshRateHz)
     {
-        // User rule:
-        // - If the active display mode is not really 120Hz, cap the game at 60 FPS.
-        // - Only allow 120 FPS when the current active refresh rate reaches 120Hz.
-        // 119.0 keeps room for Android reporting 119.88/119.99 instead of exactly 120.
-        return refreshRateHz >= 119.0f ? 120 : 60;
+        // Match real display refresh tier (120Hz -> 120, 90Hz -> 90, otherwise 60).
+        if (refreshRateHz >= 119.0f) return 120;
+        if (refreshRateHz >= 89.0f) return 90;
+        return 60;
     }
 
     std::chrono::nanoseconds FrameDurationFor(uint8_t fps)

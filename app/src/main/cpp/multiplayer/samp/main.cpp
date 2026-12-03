@@ -317,6 +317,7 @@ void DoInitStuff()
 			fpsLimit = static_cast<uint8_t>(configuredFPS);
 		}
 		InitFPSFix(fpsLimit);
+		SettingsUI::ApplyLiveAudio();
 
 		const char* szHost = (pSettings && pSettings->Get().szHost[0] != '\0') ? pSettings->Get().szHost : DEFAULT_SERVER_HOST;
 		int iPort = (pSettings && pSettings->Get().iPort > 0) ? pSettings->Get().iPort : 7777;

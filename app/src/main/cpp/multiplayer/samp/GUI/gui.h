@@ -25,6 +25,7 @@
 #include "samp/GUI/widgets/PlayerTabList.h"
 #include "samp/GUI/widgets/Voicebutton.h"
 #include "samp/GUI/widgets/InventoryUI.h"
+#include "samp/GUI/widgets/SettingsUI.h"
 
 #include "samp/UI/Dialog.h"
 
@@ -56,6 +57,7 @@ public:
     PlayerTabList* playertablist() const { return m_playerTabList; }
     VoiceButton* voicebutton() const { return m_voiceButton; }
     InventoryUI* inventory() const { return m_inventoryUI; }
+    SettingsUI* settings() const { return m_settingsUI; }
 
     static const ImColor fixcolor(uint32_t color) {
         return ImColor(
@@ -125,6 +127,7 @@ private:
     PlayerTabList* m_playerTabList;
     VoiceButton* m_voiceButton;
     InventoryUI* m_inventoryUI;
+    SettingsUI* m_settingsUI;
     Label* label;
     Label* label2;
     Label* label3;

@@ -39,6 +39,7 @@ ButtonPanel::ButtonPanel()
 	CButton* m_bD = new CButton("D", UISettings::fontSize() / 2);
 	CButton* m_bUSE = new CButton("USE", UISettings::fontSize() / 2);
 	CButton* m_b2 = new CButton("2", UISettings::fontSize() / 2);
+	CButton* m_bSet = new CButton("SET", UISettings::fontSize() / 2);
 
 
     m_bSV->setCallback([]()
@@ -87,6 +88,11 @@ ButtonPanel::ButtonPanel()
 	m_bD->setCallback([]() { LocalPlayerKeys.bKeys[ePadKeys::KEY_SUBMISSION] = true; });
 	m_bUSE->setCallback([]() { LocalPlayerKeys.bKeys[ePadKeys::KEY_ANALOG_LEFT] = true; });
 	m_b2->setCallback([m_b2]() { if(m_b2->visible()) LocalPlayerKeys.bKeys[ePadKeys::KEY_SUBMISSION] = true; });
+	m_bSet->setCallback([]() {
+		if (pUI && pUI->settings()) {
+			pUI->settings()->Toggle();
+		}
+	});
 	this->addChild(m_bClose);
     //this->addChild(m_bBind);
 	this->addChild(m_bTab);
@@ -104,6 +110,7 @@ ButtonPanel::ButtonPanel()
 	//this->addChild(m_bFOOD);
 	//if (Server == 21) this->addChild(m_bGPS);
 	this->addChild(m_b2);
+	this->addChild(m_bSet);
 	this->addChild(m_bOpen);
 
 

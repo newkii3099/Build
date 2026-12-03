@@ -56,6 +56,12 @@ struct stSettings
 	bool iFirstPerson;
 
 	int iFPSCount;
+	float fDrawDistance;
+	float fCustomFOV;
+	int iSFXVolume;
+	int iMusicVolume;
+	bool bEnableParticles;
+	bool bShowMemDebug;
 
 	bool iDialog;
 	int iUIVersion;
@@ -71,6 +77,8 @@ public:
 
     const stSettings& GetReadOnly();
     stSettings& GetWrite();
+	bool Save();
+	void ResetVisualGameplayDefaults();
 	
 private:
 	struct stSettings m_Settings;

@@ -1,4 +1,5 @@
 #include <GLES2/gl2.h>
+#include <algorithm>
 #include <cerrno>
 #include <cmath>
 #include <strings.h>
@@ -8,6 +9,7 @@
 #include "samp/Multiplayer/Multiplayer.h"
 #include "samp/Network/Network.h"
 #include "samp/GUI/gui.h"
+#include "samp/Settings/Settings.h"
 #include "gta-reversed/game_sa/Textures/TextureDatabase.h"
 #include "gta-reversed/game_sa/Textures/TextureDatabaseEntry.h"
 #include "gta-reversed/game_sa/Textures/TextureDatabaseRuntime.h"
@@ -46,6 +48,7 @@ extern CGame* pGame;
 extern CNetGame *pNetGame;
 extern MaterialTextGenerator* pMaterialTextGenerator;
 extern CJavaWrapper *pJavaWrapper;
+extern CSettings* pSettings;
 
 uint8_t byteInternalPlayer = 0;
 CPedGTA* dwCurPlayerActor = 0;
@@ -540,8 +543,10 @@ void AND_TouchEvent_hook(int type, int num, int posX, int posY)
 	if (pUI != nullptr)
 	{
 		bool invOpen = (pUI->inventory() && pUI->inventory()->visible());
-		if (invOpen && num != 0) {
-			// Ignore secondary multi-touch fingers when bag is open so scroll delta/drag distance stay clean
+		bool settingsOpen = (pUI->settings() && pUI->settings()->visible());
+		bool modalOpen = invOpen || settingsOpen;
+		if (modalOpen && num != 0) {
+			// Ignore secondary multi-touch fingers when modal UI is open so scroll delta/drag distance stay clean
 			if (type == 1 || type == 4) s_touchDown[slot] = false;
 			AND_TouchEvent(1, 0, 0, 0);
 			return;
@@ -550,7 +555,7 @@ void AND_TouchEvent_hook(int type, int num, int posX, int posY)
 		bool hudConsumed = false;
 		if (hasTouchType)
 		{
-			if (!pUI->keyboard()->visible() && !pUI->dialog()->visible() && !invOpen) {
+			if (!pUI->keyboard()->visible() && !pUI->dialog()->visible() && !modalOpen) {
 				if (pUI->inventory() && pUI->inventory()->handleHudTouch(ImVec2(posX, posY), ttype, slot)) {
 					hudConsumed = true;
 				}
@@ -565,7 +570,7 @@ void AND_TouchEvent_hook(int type, int num, int posX, int posY)
             // Consumed by floating hotbar/arrow: return immediately without resetting slot 0 (analog walking stays uninterrupted)
             return;
         }
-        if (pUI->keyboard()->visible() || pUI->dialog()->visible() || invOpen) {
+        if (pUI->keyboard()->visible() || pUI->dialog()->visible() || modalOpen) {
             AND_TouchEvent(1, 0, 0, 0);
             return;
         }
@@ -1054,9 +1059,12 @@ static void ApplyPcLikeCameraDrawDistanceState()
     if (TheCamera.m_pRwCamera) {
         // PC SA-MP UpdateFarClippingPlane defaults to 1250, clamps down to
         // 700 in close/fade cases, and keeps 1400 as the backing max value.
-        constexpr float kPcSampFarClip = 1250.0f;
-        CRenderer::ms_fFarClipPlane = kPcSampFarClip;
-        RwCameraSetFarClipPlane(TheCamera.m_pRwCamera, kPcSampFarClip);
+        float farClip = 1250.0f;
+        if (pSettings && std::isfinite(pSettings->Get().fDrawDistance)) {
+            farClip = std::clamp(pSettings->Get().fDrawDistance, 400.0f, 1400.0f);
+        }
+        CRenderer::ms_fFarClipPlane = farClip;
+        RwCameraSetFarClipPlane(TheCamera.m_pRwCamera, farClip);
         CVisibilityPlugins::SetRenderWareCamera(TheCamera.m_pRwCamera);
     }
 }
@@ -1849,6 +1857,7 @@ RwFrame* CClumpModelInfo_GetFrameFromId_hook(RpClump* a1, int a2)
 void (*FxEmitterBP_c__Render)(uintptr_t* a1, int a2, int a3, float a4, char a5);
 void FxEmitterBP_c__Render_hook(uintptr_t* a1, int a2, int a3, float a4, char a5)
 {
+    if (pSettings && !pSettings->Get().bEnableParticles) return;
     if(!a1 || !a2) return;
     uintptr_t* temp = *((uintptr_t**)a1 + 3);
     if (!temp)
@@ -2021,8 +2030,12 @@ void CWidgetButtonSprint_Update_hook(void* thiz)
 float (*CDraw__SetFOV)(float thiz, float a2);
 float CDraw__SetFOV_hook(float thiz, float a2)
 {
-    float tmp = (float)((float)((float)(*(float *)&*(float *)(g_libGTASA + 0xC6DC70) - 1.3333) * 11.0) / 0.44444) + thiz;
-    if(tmp > 100) tmp = 100.0;
+    float fovOffset = (pSettings && std::isfinite(pSettings->Get().fCustomFOV))
+        ? (std::clamp(pSettings->Get().fCustomFOV, 55.0f, 100.0f) - 70.0f)
+        : 0.0f;
+    float tmp = (float)((float)((float)(*(float *)&*(float *)(g_libGTASA + 0xC6DC70) - 1.3333) * 11.0) / 0.44444) + thiz + fovOffset;
+    if(tmp > 110.0f) tmp = 110.0f;
+    if(tmp < 45.0f) tmp = 45.0f;
     *(float *)(g_libGTASA + 0x88309C) = tmp;
     return thiz;
 }

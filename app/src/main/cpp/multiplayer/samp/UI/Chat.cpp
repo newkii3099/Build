@@ -678,6 +678,14 @@ void Chat::keyboardEvent(const std::string& input)
 
 bool Chat::commandClient(const std::string& command)
 {
+    if (command == "/settings" || command == "/setting")
+    {
+        if (pUI && pUI->settings()) {
+            pUI->settings()->Toggle();
+        }
+        return true;
+    }
+
     if (command == "/chat")
     {
         if (pChat) pChat->toggleVisibility();

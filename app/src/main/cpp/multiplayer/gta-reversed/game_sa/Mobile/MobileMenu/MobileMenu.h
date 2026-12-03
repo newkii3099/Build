@@ -76,3 +76,4 @@ VALIDATE_SIZE(CMobileMenu, 0xD0);
 
 extern CMobileMenu* gMobileMenu;
 extern bool MobileMenuBool;
+void RequestOpenNativePauseMenu();

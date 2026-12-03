@@ -89,6 +89,10 @@ bool UI::initialize()
     this->addChild(m_inventoryUI);
     m_inventoryUI->setVisible(false);
 
+    m_settingsUI = new SettingsUI();
+    this->addChild(m_settingsUI);
+    m_settingsUI->setVisible(false);
+
     label = new Label(" ", ImColor(1.0f, 1.0f, 1.0f), true, UISettings::fontSize() / 2);
     pUI->addChild(label);
 
@@ -172,7 +176,8 @@ bool UI::shouldConsumeTouchInSelectMode(const ImVec2& pos) const
     if ((m_keyboard && m_keyboard->visible()) ||
         (m_dialog && m_dialog->visible()) ||
         (m_playerTabList && m_playerTabList->visible()) ||
-        (m_inventoryUI && m_inventoryUI->visible()))
+        (m_inventoryUI && m_inventoryUI->visible()) ||
+        (m_settingsUI && m_settingsUI->visible()))
     {
         return true;
     }
@@ -218,6 +223,12 @@ void UI::touchEvent(const ImVec2& pos, TouchType type)
     if (m_inventoryUI && m_inventoryUI->visible())
     {
         m_inventoryUI->touchEvent(pos, type);
+        return;
+    }
+
+    if (m_settingsUI && m_settingsUI->visible())
+    {
+        m_settingsUI->touchEvent(pos, type);
         return;
     }
 
@@ -287,25 +298,43 @@ void UI::renderDebug()
 {
     if(pSettings)
     {
-        if(!pSettings->Get().iFPSCounter) return;
+        if(pSettings->Get().iFPSCounter)
+        {
+            char szStr[30];
+            ImVec2 pos = ImVec2(pUI->ScaleX(40.0f), pUI->ScaleY(540.0f));
 
-        char szStr[30];
-        char szStrMem[64];
-        char szStrPos[64];
+            static float fps = 120.f;
+            static auto lastTick = CTimer::m_snTimeInMillisecondsNonClipped;
+            if(CTimer::m_snTimeInMillisecondsNonClipped - lastTick > 500) {
+                lastTick = CTimer::m_snTimeInMillisecondsNonClipped;
+                fps = std::clamp(CTimer::game_FPS, 10.f, (float) 120);
+            }
+            snprintf(&szStr[0], sizeof(szStr), "FPS: %.0f", fps);
 
-        ImVec2 pos = ImVec2(pUI->ScaleX(40.0f), pUI->ScaleY(540.0f));
-
-        static float fps = 120.f;
-        static auto lastTick = CTimer::m_snTimeInMillisecondsNonClipped;
-        if(CTimer::m_snTimeInMillisecondsNonClipped - lastTick > 500) {
-            lastTick = CTimer::m_snTimeInMillisecondsNonClipped;
-            fps = std::clamp(CTimer::game_FPS, 10.f, (float) 120);
+            label->setText(&szStr[0]);
+            label->setPosition(pos);
         }
-        snprintf(&szStr[0], sizeof(szStr), "FPS: %.0f", fps);
+        else if (label)
+        {
+            label->setText(" ");
+        }
 
-        label->setText(&szStr[0]);
-        label->setPosition(pos);
-
+        if (pSettings->Get().bShowMemDebug && label2)
+        {
+            char szStrMem[96];
+            auto &msUsed = CStreaming::ms_memoryUsed;
+            auto &msAvailable = CStreaming::ms_memoryAvailable;
+            snprintf(szStrMem, sizeof(szStrMem), "Stream: %zu / %zu MB | Tex: %zu MB",
+                     (size_t)(msUsed / (1024 * 1024)),
+                     (size_t)(msAvailable / (1024 * 1024)),
+                     (size_t)(TextureDatabaseRuntime::storedTexels / (1024 * 1024)));
+            label2->setText(szStrMem);
+            label2->setPosition(ImVec2(pUI->ScaleX(40.0f), pUI->ScaleY(585.0f)));
+        }
+        else if (label2)
+        {
+            label2->setText(" ");
+        }
     }
 
 
