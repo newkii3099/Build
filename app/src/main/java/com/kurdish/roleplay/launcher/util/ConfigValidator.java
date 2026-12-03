@@ -27,8 +27,8 @@ public class ConfigValidator {
                     sb.append("name=CRYZEN_Player\n");
                     sb.append("password=\n");
                     sb.append("version=0.3.7\n");
-                    sb.append("host=157.254.192.108\n");
-                    sb.append("port=7777\n\n");
+                    sb.append("host=").append(Config.SERVER_HOST).append('\n');
+                    sb.append("port=").append(Config.SERVER_PORT).append("\n\n");
                     sb.append("[gui]\n");
                     sb.append("androidkeyboard=false\n");
                     sb.append("VoiceChatEnable=true\n");

@@ -34,9 +34,6 @@ import java.util.List;
 
 public class HomeFragment extends Fragment {
 
-    public static final String LOCKED_SERVER_HOST = "157.254.192.108";
-    public static final int LOCKED_SERVER_PORT = 7777;
-
     private Animation scaleDown;
     private Animation scaleUp;
     private TextView tvHeaderPlayerNick;
@@ -76,7 +73,7 @@ public class HomeFragment extends Fragment {
         View serverItemCryzen = view.findViewById(R.id.serverItemCryzen);
 
         if (tvServerIp != null) {
-            tvServerIp.setText("IP: " + LOCKED_SERVER_HOST + ":" + LOCKED_SERVER_PORT);
+            tvServerIp.setText("IP: " + Config.SERVER_HOST + ":" + Config.SERVER_PORT);
         }
 
         // ▶️ Right Column Actions & Play CTA
@@ -182,7 +179,7 @@ public class HomeFragment extends Fragment {
         android.util.Log.d("HomeFragment", "Checking game files before launch...");
 
         try {
-            ConfigValidator.setServerConfig(requireContext(), LOCKED_SERVER_HOST, LOCKED_SERVER_PORT);
+            ConfigValidator.setServerConfig(requireContext(), Config.SERVER_HOST, Config.SERVER_PORT);
         } catch (Exception e) {
             android.util.Log.e("HomeFragment", "Failed to update server config", e);
         }
@@ -286,7 +283,7 @@ public class HomeFragment extends Fragment {
         }
 
         new Thread(() -> {
-            SampQueryAPI.ServerInfo info = SampQueryAPI.queryServer(LOCKED_SERVER_HOST, LOCKED_SERVER_PORT, 3000);
+            SampQueryAPI.ServerInfo info = SampQueryAPI.queryServer(Config.SERVER_HOST, Config.SERVER_PORT, 3000);
             lastServerInfo = info;
             if (getActivity() != null) {
                 getActivity().runOnUiThread(() -> {
@@ -348,7 +345,7 @@ public class HomeFragment extends Fragment {
                 R.drawable.ic_server_database,
                 "ข้อมูลเซิร์ฟเวอร์ CRYZEN CITY 2.0:\n\n" +
                         "• สถานะ: " + statusText + "\n" +
-                        "• ที่อยู่ IP: " + LOCKED_SERVER_HOST + ":" + LOCKED_SERVER_PORT + "\n" +
+                        "• ที่อยู่ IP: " + Config.SERVER_HOST + ":" + Config.SERVER_PORT + "\n" +
                         "• ผู้เล่นออนไลน์จริง: " + playersText + "\n" +
                         "• ค่าความหน่วง (Ping): " + pingText + "\n" +
                         "• เวอร์ชัน Launcher: 2.0.2-cryzen (UI 2.0)\n\n" +
