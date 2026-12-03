@@ -7,6 +7,7 @@
 #include "gta-reversed/game_sa/Entity/CVehicleGTA.h"
 #include "gta-reversed/game_sa/Models/ModelInfo.h"
 #include "samp/main.h"
+#include "samp/Utils/CUtil.h"
 #include "vendor/patch/patch.h"
 
 #include <cstdio>
@@ -66,7 +67,7 @@ void readVehiclesAudioSettings()
 
     char buffer[0xFF];
     sprintf(buffer, "%sAudioConfig/AudioConfig.cfg", g_pszStorage);
-    pFile = fopen(buffer, "r");
+    pFile = CUtil::OpenFileCaseInsensitive(buffer, "r");
     if (!pFile)
     {
         FLog("Cannot read AudioConfig.cfg");

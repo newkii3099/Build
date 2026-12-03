@@ -4,6 +4,7 @@
 #include "CGPS.h"
 #include "samp/GUI/gui.h"
 #include "samp/Multiplayer/Multiplayer.h"
+#include "samp/Utils/CUtil.h"
 #include "PlayerPed.h"
 #include "samp/Network/Network.h"
 #include "samp/Network/LocalPlayer.h"
@@ -32,7 +33,7 @@ bool GPS::LoadGPSData() {
     char fullPath[512];
     sprintf(fullPath, "%sSAMP/GPS.dat", g_pszStorage);
 
-    FILE* file = fopen(fullPath, "r"); // ⬅️ تێبینی: "r" بۆ text
+    FILE* file = CUtil::OpenFileCaseInsensitive(fullPath, "r"); // ⬅️ تێبینی: "r" بۆ text
     if (!file) {
         FLog("GPS: Failed to open GPS.dat from %s", fullPath);
         FLog("GPS: Using straight line mode");

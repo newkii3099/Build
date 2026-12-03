@@ -1,5 +1,8 @@
 #include <GLES2/gl2.h>
+#include <cerrno>
 #include <cmath>
+#include <strings.h>
+#include <sys/stat.h>
 #include "samp/main.h"
 #include "vendor/patch/patch.h"
 #include "samp/Multiplayer/Multiplayer.h"
@@ -1610,40 +1613,40 @@ stFile* NvFOpen(const char *r1)
     // SA-MP Network & Multiplayer file redirects (MANDATORY)
     // GTA SA hardcodes data/script/mainv1.scm (singleplayer campaign 3MB).
     // SAMP requires its own network script (SAMP/main.scm 96KB) & ide definitions.
-    if (!strncmp(cleanR1, "data/script/mainv1.scm", 22) || !strncmp(cleanR1, "data/script/main.scm", 20))
+    if (!strncasecmp(cleanR1, "data/script/mainv1.scm", 22) || !strncasecmp(cleanR1, "data/script/main.scm", 20))
     {
         snprintf(path, sizeof(path), "%sSAMP/main.scm", g_pszStorage);
     }
-    else if (!strncmp(cleanR1, "data/script/scriptv1.img", 24) || !strncmp(cleanR1, "data/script/script.img", 22))
+    else if (!strncasecmp(cleanR1, "data/script/scriptv1.img", 24) || !strncasecmp(cleanR1, "data/script/script.img", 22))
     {
         snprintf(path, sizeof(path), "%sSAMP/script.img", g_pszStorage);
     }
-    else if (!strncmp(cleanR1, "data/peds.ide", 13))
+    else if (!strncasecmp(cleanR1, "data/peds.ide", 13))
     {
         snprintf(path, sizeof(path), "%sSAMP/peds.ide", g_pszStorage);
     }
-    else if (!strncmp(cleanR1, "data/vehicles.ide", 17))
+    else if (!strncasecmp(cleanR1, "data/vehicles.ide", 17))
     {
         snprintf(path, sizeof(path), "%sSAMP/vehicles.ide", g_pszStorage);
     }
-    else if (!strncmp(cleanR1, "data/gta.dat", 12))
+    else if (!strncasecmp(cleanR1, "data/gta.dat", 12))
     {
         snprintf(path, sizeof(path), "%sSAMP/gta.dat", g_pszStorage);
     }
-    else if (!strncmp(cleanR1, "data/handling.cfg", 17))
+    else if (!strncasecmp(cleanR1, "data/handling.cfg", 17))
     {
         snprintf(path, sizeof(path), "%sSAMP/handling.cfg", g_pszStorage);
     }
-    else if (!strncmp(cleanR1, "data/weapon.dat", 15))
+    else if (!strncasecmp(cleanR1, "data/weapon.dat", 15))
     {
         snprintf(path, sizeof(path), "%sSAMP/weapon.dat", g_pszStorage);
     }
 
-    FILE *f = fopen(path, "rb");
+    FILE *f = CUtil::OpenFileCaseInsensitive(path, "rb");
     if (!f && strstr(path, "com.kurdish.roleplay")) {
         char altPath[1024];
         snprintf(altPath, sizeof(altPath), "%s%s", g_pszStorage, cleanR1);
-        f = fopen(altPath, "rb");
+        f = CUtil::OpenFileCaseInsensitive(altPath, "rb");
         if (f) {
             FLog("[NvFOpen] Opened via g_pszStorage fallback: '%s'", altPath);
         }
@@ -1652,14 +1655,14 @@ stFile* NvFOpen(const char *r1)
     if (!f) {
         const char* formats[] = { ".dxt.", ".pvr.", ".etc." };
         for (int i = 0; i < 3 && !f; ++i) {
-            char* match = strstr(path, formats[i]);
+            const char* match = strcasestr(path, formats[i]);
             if (match) {
                 for (int j = 0; j < 3; ++j) {
                     if (i == j) continue;
                     char altPath[1024];
                     size_t prefixLen = match - path;
                     snprintf(altPath, sizeof(altPath), "%.*s%s%s", (int)prefixLen, path, formats[j], match + 5);
-                    f = fopen(altPath, "rb");
+                    f = CUtil::OpenFileCaseInsensitive(altPath, "rb");
                     if (f) {
                         FLog("[NvFOpen] Format fallback '%s' -> '%s'", path, altPath);
                         break;
@@ -2204,11 +2207,33 @@ bool CGame__InitialiseRenderWare_hook() {
     InitGui();
     return true;
 }
+static FILE* (*libGTASA_fopen_orig)(const char* filename, const char* mode) = nullptr;
+static FILE* libGTASA_fopen_hook(const char* filename, const char* mode)
+{
+    return CUtil::OpenFileCaseInsensitive(filename, mode, libGTASA_fopen_orig);
+}
+
+static int (*libGTASA_stat_orig)(const char* path, struct stat* buf) = nullptr;
+static int libGTASA_stat_hook(const char* path, struct stat* buf)
+{
+    int res = libGTASA_stat_orig ? libGTASA_stat_orig(path, buf) : stat(path, buf);
+    if (res != 0 && errno == ENOENT && path && path[0]) {
+        char resolved[1024];
+        if (CUtil::ResolveCaseInsensitivePath(path, resolved, sizeof(resolved), false)) {
+            res = libGTASA_stat_orig ? libGTASA_stat_orig(resolved, buf) : stat(resolved, buf);
+        }
+    }
+    return res;
+}
+
 void InstallSpecialHooks()
 {
     InjectHooks();
 
     InstallUrezHooks();
+
+    CHook::InstallPLT(g_libGTASA + 0x8483E0, &libGTASA_fopen_hook, &libGTASA_fopen_orig);
+    CHook::InstallPLT(g_libGTASA + 0x84F590, &libGTASA_stat_hook, &libGTASA_stat_orig);
 
     CHook::InlineHook("_ZN5CGame20InitialiseRenderWareEv", &CGame__InitialiseRenderWare_hook, &CGame__InitialiseRenderWare);
     CHook::InstallPLT(g_libGTASA + 0x83DE90, &StartGameScreen__OnNewGameCheck_hook, &StartGameScreen__OnNewGameCheck);

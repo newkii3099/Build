@@ -4,6 +4,7 @@
 
 #include "CFileMgr.h"
 #include "samp/main.h"
+#include "samp/Utils/CUtil.h"
 #include "vendor/patch/patch.h"
 
 void CFileMgr::SetDir(const char *path) {
@@ -13,7 +14,7 @@ void CFileMgr::SetDir(const char *path) {
 FILE* CFileMgr::OpenFile(const char *path, const char *mode) {
     sprintf(ms_path, "%s%s", g_pszStorage, path);
 
-    auto file = fopen(ms_path, mode);
+    auto file = CUtil::OpenFileCaseInsensitive(ms_path, mode);
 
     if(!file) {
         FLog("Fail open file %s", ms_path);

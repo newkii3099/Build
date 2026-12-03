@@ -3,6 +3,8 @@
 //
 
 #pragma once
+#include <cstdio>
+#include <cstddef>
 #include "samp/main.h"
 #include "gta-reversed/game_sa/SimpleTransform.h"
 
@@ -10,6 +12,9 @@
 class CUtil {
 public:
     static uintptr_t FindLib(const char *libname);
+
+    static bool ResolveCaseInsensitivePath(const char* path, char* outPath, size_t outSize, bool resolveMissingLeafParent = false);
+    static FILE* OpenFileCaseInsensitive(const char* path, const char* mode, FILE* (*fopenFn)(const char*, const char*) = nullptr);
 
     // Converts degrees to radians
     // keywords: 0.017453292 flt_8595EC

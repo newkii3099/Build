@@ -3,11 +3,18 @@
 //
 
 #include <dlfcn.h>
+#include <dirent.h>
+#include <unistd.h>
+#include <strings.h>
 #include <algorithm>
 #include <cctype>
+#include <cerrno>
 #include <cstdio>
+#include <cstring>
+#include <mutex>
 #include <unordered_map>
 #include <unordered_set>
+#include <vector>
 #include "CUtil.h"
 #include "gta-reversed/game_sa/Textures/TextureDatabaseRuntime.h"
 
@@ -29,9 +36,192 @@ uintptr_t CUtil::FindLib(const char* libname)
     return 0;
 }
 
+static std::string NormalizeSlashes(const char* path)
+{
+    std::string out;
+    if (!path) return out;
+    out.reserve(strlen(path));
+    bool prevSlash = false;
+    for (const char* p = path; *p; ++p) {
+        char ch = (*p == '\\') ? '/' : *p;
+        if (ch == '/') {
+            if (prevSlash) continue;
+            prevSlash = true;
+        } else {
+            prevSlash = false;
+        }
+        out.push_back(ch);
+    }
+    while (out.size() > 1 && out.back() == '/') {
+        out.pop_back();
+    }
+    return out;
+}
+
+static bool CopyResolved(const std::string& src, char* outPath, size_t outSize)
+{
+    if (!outPath || outSize == 0 || src.size() >= outSize) {
+        return false;
+    }
+    memcpy(outPath, src.c_str(), src.size() + 1);
+    return true;
+}
+
+bool CUtil::ResolveCaseInsensitivePath(const char* path, char* outPath, size_t outSize, bool resolveMissingLeafParent)
+{
+    if (!path || !path[0] || !outPath || outSize == 0) {
+        return false;
+    }
+
+    std::string norm = NormalizeSlashes(path);
+    if (norm.empty()) {
+        return false;
+    }
+
+    if (access(norm.c_str(), F_OK) == 0) {
+        return CopyResolved(norm, outPath, outSize);
+    }
+
+    static std::mutex s_cacheMutex;
+    static std::unordered_map<std::string, std::string> s_pathCache;
+
+    {
+        std::lock_guard<std::mutex> lock(s_cacheMutex);
+        auto it = s_pathCache.find(norm);
+        if (it != s_pathCache.end() && access(it->second.c_str(), F_OK) == 0) {
+            return CopyResolved(it->second, outPath, outSize);
+        }
+    }
+
+    // Find the longest existing directory prefix to avoid walking from '/' on every lookup.
+    std::string current;
+    size_t tailStart = 0;
+    size_t searchPos = norm.size();
+    while (searchPos > 0) {
+        size_t slash = norm.rfind('/', searchPos - 1);
+        if (slash == std::string::npos) {
+            break;
+        }
+        if (slash == 0) {
+            current = "/";
+            tailStart = 1;
+            break;
+        }
+        std::string prefix = norm.substr(0, slash);
+        if (access(prefix.c_str(), F_OK) == 0) {
+            current = prefix;
+            tailStart = slash + 1;
+            break;
+        }
+        searchPos = slash;
+    }
+
+    if (current.empty()) {
+        if (norm[0] == '/') {
+            current = "/";
+            tailStart = 1;
+        } else {
+            current = ".";
+            tailStart = 0;
+        }
+    }
+
+    std::vector<std::string> segments;
+    size_t pos = tailStart;
+    while (pos < norm.size()) {
+        size_t next = norm.find('/', pos);
+        if (next == std::string::npos) {
+            segments.emplace_back(norm.substr(pos));
+            break;
+        }
+        if (next > pos) {
+            segments.emplace_back(norm.substr(pos, next - pos));
+        }
+        pos = next + 1;
+    }
+
+    if (segments.empty()) {
+        return false;
+    }
+
+    for (size_t i = 0; i < segments.size(); ++i) {
+        const std::string& seg = segments[i];
+        std::string candidate = (current == "/") ? ("/" + seg) : (current + "/" + seg);
+        if (access(candidate.c_str(), F_OK) == 0) {
+            current = std::move(candidate);
+            continue;
+        }
+
+        DIR* dir = opendir(current.c_str());
+        if (!dir) {
+            return false;
+        }
+
+        std::string matched;
+        const bool needDir = (i + 1 < segments.size());
+        struct dirent* entry = nullptr;
+        while ((entry = readdir(dir)) != nullptr) {
+            if (strcmp(entry->d_name, ".") == 0 || strcmp(entry->d_name, "..") == 0) {
+                continue;
+            }
+            if (strcasecmp(entry->d_name, seg.c_str()) == 0) {
+                if (needDir && entry->d_type != DT_DIR && entry->d_type != DT_LNK && entry->d_type != DT_UNKNOWN) {
+                    continue;
+                }
+                matched = entry->d_name;
+                break;
+            }
+        }
+        closedir(dir);
+
+        if (matched.empty()) {
+            if (resolveMissingLeafParent && i + 1 == segments.size()) {
+                current = (current == "/") ? ("/" + seg) : (current + "/" + seg);
+                return CopyResolved(current, outPath, outSize);
+            }
+            return false;
+        }
+
+        current = (current == "/") ? ("/" + matched) : (current + "/" + matched);
+    }
+
+    {
+        std::lock_guard<std::mutex> lock(s_cacheMutex);
+        if (s_pathCache.size() >= 4096) {
+            s_pathCache.clear();
+        }
+        s_pathCache[norm] = current;
+    }
+
+    return CopyResolved(current, outPath, outSize);
+}
+
+FILE* CUtil::OpenFileCaseInsensitive(const char* path, const char* mode, FILE* (*fopenFn)(const char*, const char*))
+{
+    FILE* (*fn)(const char*, const char*) = fopenFn ? fopenFn : ::fopen;
+    if (!path || !path[0] || !mode) {
+        return nullptr;
+    }
+
+    FILE* f = fn(path, mode);
+    if (f != nullptr || errno != ENOENT) {
+        return f;
+    }
+
+    const bool isWriteOrAppend = (strchr(mode, 'w') != nullptr || strchr(mode, 'a') != nullptr);
+    char resolved[1024];
+    if (ResolveCaseInsensitivePath(path, resolved, sizeof(resolved), isWriteOrAppend)) {
+        if (strcmp(resolved, path) != 0) {
+            return fn(resolved, mode);
+        }
+    }
+
+    return nullptr;
+}
+
 static bool FileExistsReadable(const std::string& fullPath)
 {
-    FILE* f = fopen(fullPath.c_str(), "rb");
+    FILE* f = CUtil::OpenFileCaseInsensitive(fullPath.c_str(), "rb");
     if (f) {
         fclose(f);
         return true;
