@@ -104,13 +104,30 @@ public class ConfigValidator {
     }
 
     public static int getUiVersion(Context context) {
-        // CRYZEN CITY 2.0 strictly runs UI 2.0
-        return 2;
+        if (context == null) return 2;
+        try {
+            File file = GameStorage.getSettingsFile(context);
+            if (!file.exists()) {
+                validateConfigFiles(context);
+            }
+            if (file.exists()) {
+                Wini wini = new Wini(file);
+                String val = wini.get("gui", "UIVersion");
+                if (val != null && !val.trim().isEmpty()) {
+                    int parsed = Integer.parseInt(val.trim());
+                    return (parsed == 1) ? 1 : 2;
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        int saved = new SharedPreferenceCore().getInt(context, "UI_VERSION", 2);
+        return (saved == 1) ? 1 : 2;
     }
 
     public static void setUiVersion(Context context, int version) {
         if (context == null) return;
-        int normalized = 2;
+        int normalized = (version == 1) ? 1 : 2;
         new SharedPreferenceCore().setInt(context, "UI_VERSION", normalized);
         try {
             File file = GameStorage.getSettingsFile(context);

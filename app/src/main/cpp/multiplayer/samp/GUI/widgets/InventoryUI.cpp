@@ -55,12 +55,20 @@ void InventoryUI::clearSnapshotCache()
 
 void InventoryUI::SetServerUIVersion(int version)
 {
-	// CRYZEN CITY 2.0 is strictly 2.0
-	m_serverUIVersion = 2;
+	m_serverUIVersion = (version == 1 || version == 2) ? version : 0;
+	if (m_serverUIVersion == 1 && visible()) {
+		Hide(false);
+	}
 }
 
 int InventoryUI::GetEffectiveUIVersion() const
 {
+	if (m_serverUIVersion == 1 || m_serverUIVersion == 2) {
+		return m_serverUIVersion;
+	}
+	if (pSettings) {
+		return (pSettings->Get().iUIVersion == 1) ? 1 : 2;
+	}
 	return 2;
 }
 

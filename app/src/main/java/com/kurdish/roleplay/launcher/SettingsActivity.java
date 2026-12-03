@@ -40,6 +40,7 @@ public class SettingsActivity extends Fragment {
     SwitchCompat mKeyboardSwitch;
     SwitchCompat mVoiceSwitch;
     SwitchCompat mFPSSwitch;
+    SwitchCompat mUiVersionSwitch;
     SeekBar mMessagesSeekBar;
     TextView mMessagesText;
     SeekBar mFPSSeekBar;
@@ -127,6 +128,7 @@ public class SettingsActivity extends Fragment {
             mKeyboardSwitch = view.findViewById(R.id.keyboard_switch);
             mFPSSwitch = view.findViewById(R.id.fps_switch);
             mVoiceSwitch = view.findViewById(R.id.voice_switch);
+            mUiVersionSwitch = view.findViewById(R.id.ui_version_switch);
             mMessagesSeekBar = view.findViewById(R.id.messages_seekbar);
             mMessagesText = view.findViewById(R.id.messages_count);
             mFPSSeekBar = view.findViewById(R.id.fps_seekbar);
@@ -157,6 +159,7 @@ public class SettingsActivity extends Fragment {
         try {
             if (getActivity() != null) {
                 ConfigValidator.validateConfigFiles(getActivity());
+                mUiVersionSwitch.setChecked(ConfigValidator.getUiVersion(getActivity()) == 2);
                 File file = GameStorage.getSettingsFile(getActivity());
                 if (file.exists()) {
                     mWini = new Wini(file);
@@ -241,6 +244,17 @@ public class SettingsActivity extends Fragment {
                     } catch (IOException e) {
                         e.printStackTrace();
                     }
+                }
+            }
+        });
+
+        mUiVersionSwitch.setOnCheckedChangeListener((button, enabled) -> {
+            if (getActivity() != null) {
+                ConfigValidator.setUiVersion(getActivity(), enabled ? 2 : 1);
+                try {
+                    mWini = new Wini(GameStorage.getSettingsFile(getActivity()));
+                } catch (IOException e) {
+                    e.printStackTrace();
                 }
             }
         });

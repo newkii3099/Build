@@ -43,4 +43,5 @@
     <string name="asset_pack_sfx1">ไฟล์เสียง (ชุดที่ 1)</string>
     <string name="asset_pack_sfx2">ไฟล์เสียง (ชุดที่ 2)</string>
     <string name="asset_pack_streams">ไฟล์เสียง (ชุดที่ 3)</string>
+    <string name="inventory_ui_version">กระเป๋า UI 2.0 (ปิดเพื่อใช้ UI 1.0 คลาสสิก)</string>
 </resources>
