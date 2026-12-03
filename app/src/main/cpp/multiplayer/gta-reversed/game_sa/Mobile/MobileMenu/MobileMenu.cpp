@@ -158,7 +158,11 @@ void CMobileMenu::InjectHooks()
 
     CHook::InlineHook("_ZN10MobileMenu12InitForPauseEv", &InitForPause_hook, &InitForPause);
     CHook::InlineHook("_ZN10MobileMenu6UnloadEv", &CMobileMenu__Unload_hook, &CMobileMenu__Unload);
-    CHook::InlineHook("_ZN10MobileMenu6UpdateEv", &UpdateMobileMenuHook, &updateMobileMenu);
+    // Route the game's PLT calls without modifying MobileMenu::Update's entry instructions.
+    const auto updateSlot = g_libGTASA + 0x846208;
+    if (*reinterpret_cast<const uintptr_t*>(updateSlot) == CHook::getSym("_ZN10MobileMenu6UpdateEv")) {
+        CHook::InstallPLT(updateSlot, &UpdateMobileMenuHook, &updateMobileMenu);
+    }
 
     /*
     รอ MAP 2.11: CMobileMenu destructor/Initialize hooks
