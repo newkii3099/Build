@@ -3,7 +3,7 @@
 #include "samp/GUI/widgets/SettingsUI.h"
 #include "samp/Settings/Settings.h"
 #include "samp/Multiplayer/Multiplayer.h"
-#include "samp/Multiplayer/MobileMenu.h"
+#include "gta-reversed/game_sa/Mobile/MobileMenu/MobileMenu.h"
 #include "samp/Network/Network.h"
 #include "samp/performance/CFPSFix.h"
 #include "gta-reversed/game_sa/Timer.h"
@@ -451,7 +451,7 @@ void SettingsUI::draw(ImGuiRenderer* renderer)
 {
 	if (!visible() || !renderer || !pUI) return;
 
-	const ImVec2 disp = pUI->displaySize();
+	const ImVec2 disp = pUI->size();
 	const float W = disp.x;
 	const float H = disp.y;
 	if (W <= 10.0f || H <= 10.0f) return;
