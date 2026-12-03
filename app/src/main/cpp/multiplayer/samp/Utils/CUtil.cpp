@@ -331,8 +331,21 @@ RwTexture* CUtil::GetTexture(const char* name)
     auto tex = TextureDatabaseRuntime::GetTexture(name);
     if (!tex)
     {
-        //tex = CUtil::LoadTextureFromDB("gta3", "ahoodfence2");
-        FLog("WARNING! No tex = %s", name);
+        if (name && name[0]) {
+            static std::mutex s_missingTexMutex;
+            static std::unordered_set<std::string> s_warnedMissingTex;
+            bool shouldLog = false;
+            {
+                std::lock_guard<std::mutex> lock(s_missingTexMutex);
+                if (s_warnedMissingTex.size() >= 2048) {
+                    s_warnedMissingTex.clear();
+                }
+                shouldLog = s_warnedMissingTex.emplace(name).second;
+            }
+            if (shouldLog) {
+                FLog("WARNING! No tex = %s", name);
+            }
+        }
         return nullptr;
     }
     ++tex->refCount;

@@ -164,20 +164,21 @@ void CFPSFix::ProcessFrame()
 
     if (now >= targetTime)
     {
-        if (now - m_LastFrameTime > MAX_FRAME_RESET_DELTA)
-            m_LastFrameTime = now;
-        else
-            m_LastFrameTime = targetTime;
+        m_LastFrameTime = now;
         return;
     }
 
     auto remaining = targetTime - now;
-    if (remaining > std::chrono::milliseconds(1))
+    if (remaining > SLEEP_GUARD)
     {
-        std::this_thread::sleep_for(remaining);
+        std::this_thread::sleep_for(remaining - SLEEP_GUARD);
+    }
+    while (std::chrono::steady_clock::now() < targetTime)
+    {
+        std::this_thread::yield();
     }
 
-    m_LastFrameTime = std::chrono::steady_clock::now();
+    m_LastFrameTime = targetTime;
 }
 
 void CFPSFix::ApplyAffinityToAllThreads()

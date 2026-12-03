@@ -989,6 +989,26 @@ static void RequestPcLikeFarLodStreamingAroundCamera()
     CCamera& TheCamera = *reinterpret_cast<CCamera*>(g_libGTASA + 0x9F86F8);
     const CVector& camPos = TheCamera.GetPosition();
 
+    // Throttle far LOD streaming requests so we don't rescan sectors every single frame.
+    static bool s_hasLastCamPos = false;
+    static CVector s_lastCamPos{};
+    static uint32_t s_framesSinceRequest = 0;
+
+    if (s_hasLastCamPos) {
+        const float dx = camPos.x - s_lastCamPos.x;
+        const float dy = camPos.y - s_lastCamPos.y;
+        const float dz = camPos.z - s_lastCamPos.z;
+        const float distSq = dx * dx + dy * dy + dz * dz;
+        if (distSq < 100.0f && s_framesSinceRequest < 12u) {
+            ++s_framesSinceRequest;
+            return;
+        }
+    }
+
+    s_hasLastCamPos = true;
+    s_lastCamPos = camPos;
+    s_framesSinceRequest = 0;
+
     // Symbol-verified 2.11 path: keep both normal sector models and far LOD
     // candidates requested around the camera. This mirrors the old 2.10 PC-like
     // behavior more closely and reduces far object/building flicker.
@@ -2459,8 +2479,6 @@ void InstallHooks()
     CHook::InlineHook("_ZN6CRadar15LimitRadarPointER9CVector2D", &CRadar__LimitRadarPoint_hook, &CRadar__LimitRadarPoint);
     CHook::InlineHook("_ZN6CRadar15DrawRadarSpriteEtffh", (uintptr_t) CRadar__DrawRadarSprite_hook,
                       (uintptr_t *) &CRadar__DrawRadarSprite);
-
-    CHook::InlineHook("_ZN7CObject6RenderEv", &CObject_Render_hook, & CObject_Render);
 
     //CHook::InlineHook("_Z16_rxPacketDestroyP8RxPacket", rxPacketDestroy_hook, rxPacketDestroy);
 

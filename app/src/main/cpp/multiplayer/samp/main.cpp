@@ -637,8 +637,12 @@ void FLog(const char* fmt, ...)
 	}
 	if (g_flLog != nullptr)
 	{
+		static std::atomic<uint32_t> s_logLineCount{0};
 		fprintf(g_flLog, "%s\n", buffer);
-		fflush(g_flLog);
+		const uint32_t n = s_logLineCount.fetch_add(1, std::memory_order_relaxed) + 1;
+		if ((n & 31u) == 0u || strstr(buffer, "SIGSEGV") || strstr(buffer, "BACKTRACE") || strstr(buffer, "FAILED") || strstr(buffer, "ERROR")) {
+			fflush(g_flLog);
+		}
 	}
 	return;
 }
